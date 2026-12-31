@@ -1,3 +1,10 @@
+## 0.2.0 - 2026-12-31
+
+* Custom Darwin notification categories/actions via `init(darwinCategories:)`.
+* Schedule APIs accept `categoryIdentifier`.
+* `NotificationChangeType.action` with `actionId`; custom background response callback.
+* Re-export Darwin notification action/category types.
+
 ## 0.1.0 - 2026-12-18
 
 First public release.

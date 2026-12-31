@@ -167,20 +167,24 @@ class _NotificationSoundManager {
     );
   }
 
-  DarwinNotificationDetails buildDarwinDetails() {
+  DarwinNotificationDetails buildDarwinDetails({String? categoryIdentifier}) {
     return DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
       sound: _darwinSoundName,
+      categoryIdentifier: categoryIdentifier,
     );
   }
 
-  NotificationDetails buildDetails({String ticker = 'ticker'}) {
+  NotificationDetails buildDetails({
+    String ticker = 'ticker',
+    String? categoryIdentifier,
+  }) {
     return NotificationDetails(
       android: buildAndroidDetails(ticker: ticker),
-      iOS: buildDarwinDetails(),
-      macOS: buildDarwinDetails(),
+      iOS: buildDarwinDetails(categoryIdentifier: categoryIdentifier),
+      macOS: buildDarwinDetails(categoryIdentifier: categoryIdentifier),
     );
   }
 

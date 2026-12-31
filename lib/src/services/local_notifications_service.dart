@@ -33,6 +33,9 @@ enum NotificationChangeType {
 
   /// 冷启动：App 由点击通知唤起
   launched,
+
+  /// 通知动作被点击（非导航动作）
+  action,
 }
 
 /// 通知状态变更事件，携带类型与可选的通知 ID、payload
@@ -41,11 +44,13 @@ class NotificationChange {
     required this.type,
     this.id,
     this.payload,
+    this.actionId,
   });
 
   final NotificationChangeType type;
   final int? id;
   final String? payload;
+  final String? actionId;
 }
 
 /// 通知内部失败的错误上报回调：error、stack、发生位置 context。
@@ -132,6 +137,9 @@ class LocalNotificationsService {
   bool _initialized = false;
 
   NotificationErrorReporter? _onError;
+  List<DarwinNotificationCategory>? _darwinCategories;
+  DidReceiveBackgroundNotificationResponseCallback?
+      _backgroundResponseHandler;
 
   // ── 公开 Stream ───────────────────────────────────────────────────────────
 
@@ -165,12 +173,17 @@ class LocalNotificationsService {
   Future<void> init({
     ValueChanged<String>? onNotificationLaunchApp,
     NotificationErrorReporter? onError,
+    List<DarwinNotificationCategory>? darwinCategories,
+    DidReceiveBackgroundNotificationResponseCallback?
+        onDidReceiveBackgroundNotificationResponse,
   }) async {
     if (_initialized) {
       _onError = onError;
       return;
     }
     _onError = onError;
+    _darwinCategories = darwinCategories;
+    _backgroundResponseHandler = onDidReceiveBackgroundNotificationResponse;
     _sound = _NotificationSoundManager(_plugin, _reportError);
     _permission = _NotificationPermissionManager(_plugin, _reportError);
     _scheduler = _NotificationScheduler(
@@ -218,7 +231,7 @@ class LocalNotificationsService {
   Future<void> _initPlugin() async {
     const android = AndroidInitializationSettings('app_icon');
 
-    final darwinCategories = <DarwinNotificationCategory>[
+    final darwinCategories = _darwinCategories ?? <DarwinNotificationCategory>[
       DarwinNotificationCategory(
         darwinNotificationCategoryText,
         actions: [
@@ -284,10 +297,18 @@ class LocalNotificationsService {
                 id: response.id,
                 payload: response.payload,
               ));
+            } else if (response.actionId != null) {
+              _emit(NotificationChange(
+                type: NotificationChangeType.action,
+                id: response.id,
+                payload: response.payload,
+                actionId: response.actionId,
+              ));
             }
         }
       },
-      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
+      onDidReceiveBackgroundNotificationResponse:
+          _backgroundResponseHandler ?? notificationTapBackground,
     );
   }
 
@@ -312,8 +333,14 @@ class LocalNotificationsService {
     String? title,
     String? body,
     String? payload,
+    String? categoryIdentifier,
   }) =>
-      _scheduler.show(title: title, body: body, payload: payload);
+      _scheduler.show(
+        title: title,
+        body: body,
+        payload: payload,
+        categoryIdentifier: categoryIdentifier,
+      );
 
   /// 每日定时通知（按时分秒重复；若今日时间已过则顺延至明日）
   Future<void> scheduleDailyNotification({
@@ -322,9 +349,16 @@ class LocalNotificationsService {
     String? title,
     String? body,
     String? payload,
+    String? categoryIdentifier,
   }) =>
       _scheduler.scheduleDaily(
-          id: id, time: time, title: title, body: body, payload: payload);
+        id: id,
+        time: time,
+        title: title,
+        body: body,
+        payload: payload,
+        categoryIdentifier: categoryIdentifier,
+      );
 
   /// 一次性精确调度（时间已过则忽略）
   Future<void> scheduleOneTimeNotification({
@@ -333,9 +367,16 @@ class LocalNotificationsService {
     String? title,
     String? body,
     String? payload,
+    String? categoryIdentifier,
   }) =>
       _scheduler.scheduleOnce(
-          id: id, dateTime: dateTime, title: title, body: body, payload: payload);
+        id: id,
+        dateTime: dateTime,
+        title: title,
+        body: body,
+        payload: payload,
+        categoryIdentifier: categoryIdentifier,
+      );
 
   /// 取消指定 ID 的通知
   Future<void> cancelNotification(int id) => _scheduler.cancel(id);

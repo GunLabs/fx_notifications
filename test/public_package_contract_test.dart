@@ -9,7 +9,7 @@ void main() {
     final license = File('LICENSE').readAsStringSync();
     final changelog = File('CHANGELOG.md').readAsStringSync();
     expect(pubspec, contains('name: fx_notifications'));
-    expect(pubspec, contains('version: 0.1.0'));
+    expect(pubspec, contains('version: 0.2.0'));
     expect(pubspec, contains("publish_to: 'none'"));
     expect(pubspec, contains('https://github.com/GunLabs/framework.git'));
     expect(pubspec, contains('ref: v0.1.0'));
@@ -21,5 +21,6 @@ void main() {
     expect(readme, isNot(contains('packages/fx_notifications')));
     expect(readme, isNot(contains('../../')));
     expect(changelog, contains('## 0.1.0'));
+    expect(changelog, contains('## 0.2.0'));
   });
 }

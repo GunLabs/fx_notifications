@@ -34,9 +34,10 @@ void main() {
           NotificationChangeType.cancelled,
           NotificationChangeType.cleared,
           NotificationChangeType.launched,
+          NotificationChangeType.action,
         ]),
       );
-      expect(NotificationChangeType.values, hasLength(5));
+      expect(NotificationChangeType.values, hasLength(6));
     });
   });
 

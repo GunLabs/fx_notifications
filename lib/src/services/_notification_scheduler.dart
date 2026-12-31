@@ -41,10 +41,17 @@ class _NotificationScheduler {
     String? title,
     String? body,
     String? payload,
+    String? categoryIdentifier,
   }) async {
     try {
       final id = _autoId++;
-      await plugin.show(id, title, body, sound.buildDetails(), payload: payload);
+      await plugin.show(
+        id,
+        title,
+        body,
+        sound.buildDetails(categoryIdentifier: categoryIdentifier),
+        payload: payload,
+      );
       emit(NotificationChange(
         type: NotificationChangeType.displayed,
         id: id,
@@ -63,6 +70,7 @@ class _NotificationScheduler {
     String? title,
     String? body,
     String? payload,
+    String? categoryIdentifier,
   }) async {
     final scheduled = LocalNotificationsService.nextDailyTime(
       tz.TZDateTime.now(tz.local),
@@ -75,7 +83,10 @@ class _NotificationScheduler {
       title,
       body,
       scheduled,
-      sound.buildDetails(ticker: 'daily'),
+      sound.buildDetails(
+        ticker: 'daily',
+        categoryIdentifier: categoryIdentifier,
+      ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
@@ -95,6 +106,7 @@ class _NotificationScheduler {
     String? title,
     String? body,
     String? payload,
+    String? categoryIdentifier,
   }) async {
     final when = tz.TZDateTime.from(dateTime, tz.local);
     if (when.isBefore(tz.TZDateTime.now(tz.local))) return;
@@ -103,7 +115,10 @@ class _NotificationScheduler {
       title,
       body,
       when,
-      sound.buildDetails(ticker: 'one_time'),
+      sound.buildDetails(
+        ticker: 'one_time',
+        categoryIdentifier: categoryIdentifier,
+      ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,

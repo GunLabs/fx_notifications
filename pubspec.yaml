@@ -1,6 +1,6 @@
 name: fx_notifications
 description: "Local notification wrapper built on flutter_local_notifications with timezone-aware scheduling, permissions, and custom sounds."
-version: 0.1.0
+version: 0.2.0
 publish_to: 'none'
 
 environment:
